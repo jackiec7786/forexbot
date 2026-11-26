@@ -202,7 +202,7 @@ void TryPosition1()
    if (!SpreadOk()) { gStatus = "Trend found, spread too wide. Waiting."; return; }
 
    gLastBarTried = bar;
-   if (Open(t, 1)) gStatus = "Opened Position 1 " + (t == OP_BUY ? "BUY" : "SELL") + ".";
+   if (OpenPosition(t, 1)) gStatus = "Opened Position 1 " + (t == OP_BUY ? "BUY" : "SELL") + ".";
 }
 
 //+------------------------------------------------------------------+
@@ -235,7 +235,7 @@ void AdvanceStage(int type, int stage)
    if (!SpreadOk()) return;
 
    gLastStageTry = TimeCurrent();
-   if (Open(type, stage + 1))
+   if (OpenPosition(type, stage + 1))
       gStatus = "Protected the stack and opened Position " + IntegerToString(stage + 1) + ".";
 }
 
@@ -258,7 +258,7 @@ void SetStopsTo(int type, double target)
    }
 }
 
-bool Open(int type, int stage)
+bool OpenPosition(int type, int stage)
 {
    double lots = (stage == 1) ? Lots1 : (stage == 2) ? Lots2 : Lots3;
    double step = MarketInfo(Symbol(), MODE_LOTSTEP);

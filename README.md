@@ -10,6 +10,7 @@ The full rules register (each rule, its source and when it changed) is in [`docs
 
 | Path | What it is |
 |---|---|
+| `mt4/XAUUSD_P_Structure.mq4` | **New (Nov 26): built from the user's master spec v1.0.** M15/H1 swing structure, structural emergency stops, 1% sequence risk, $1.60 / $0.25 stages, $0.30 trail. Demo only, magic 777001. Notes in `docs/P_STRUCTURE_BOT.md`. |
 | `mt4/P_ThreePosition.mq4` | **P's method rebuilt from the original handoff only** (Nov 10). No added exit rules. See below. |
 | `mt4/XAUUSD_TrendScaler_v2.mq4` | **Current bot (Nov 18).** The v1.30 bot with no starting stop on Positions 2/3 (`LaterStopDollars = 0`), daily limits off, New York entry block on. Same magic number as v1: remove v1 from the chart first. |
 | `mt4/XAUUSD_TrendScaler.mq4` | v1.30, kept for comparison. Differs from v2 only in `LaterStopDollars = 1.50`. |
