@@ -1169,9 +1169,9 @@ void UpdateSession()
    int r = SessionEval(Eq(), cash, GV("e0"), ProfitMilestonePercent, ProfitCeilingPercent, DailyLossCutoffPercent);
    if ((r & 6) != 0 && GV("halt") <= 0)
    {
-      string why = (r & 2) ? "profit ceiling" : "loss cutoff";
+      string why = ((r & 2) != 0) ? "profit ceiling" : "loss cutoff";
       SV("halt", 1);
-      LatchExit((r & 2) ? EXIT_CEIL : EXIT_CUT, "session " + why + ", adjusted equity " + DoubleToString(Eq() - cash, 2) + " vs E0 " + DoubleToString(GV("e0"), 2));
+      LatchExit(((r & 2) != 0) ? EXIT_CEIL : EXIT_CUT, "session " + why + ", adjusted equity " + DoubleToString(Eq() - cash, 2) + " vs E0 " + DoubleToString(GV("e0"), 2));
       Notify("Session halted: " + why + ". All owned positions are being closed.");
    }
    else if ((r & 1) != 0 && GV("mile") <= 0)
@@ -2134,7 +2134,7 @@ int OnInit()
 
    if (AcknowledgeErrorAndResume && GV("err") > 0)
    {
-      if (GV("req") > 0 || GV("exitp") > 0 || GV("ownunc") > 0 || CountOwnedOpen() > 0 && GV("act") <= 0)
+      if (GV("req") > 0 || GV("exitp") > 0 || GV("ownunc") > 0 || (CountOwnedOpen() > 0 && GV("act") <= 0))
          Print("P3V3: acknowledgment REFUSED: an unresolved intent, exit obligation or unknown owned order remains. Resolve those first.");
       else
       {
