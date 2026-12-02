@@ -95,6 +95,11 @@ input int    SlippagePoints         = 30;
 input double SimStopSlippage        = 0.10;    // paper stop fills are worse than the stop by this much. PROVISIONAL
 input bool   LogSwings              = true;
 
+input string _sn = "===== New York block: USER OVERLAY, not in master spec v2.2 =====";
+input bool   BlockNewYork      = true;   // No NEW Position 1 inside the window below. Open sequences are still managed
+input int    NYBlockStartHour  = 19;     // broker SERVER hour (0-23), inclusive. Same window as TrendScaler's New York block
+input int    NYBlockEndHour    = 2;      // broker SERVER hour (0-23), exclusive. Start > End wraps over midnight
+
 input string _s9 = "===== Margin (spec C). Unknown = no demo entry =====";
 input double MarginSafetyBufferPercent = 25.0;  // of used margin, added to the stop-out threshold. PROVISIONAL
 input double StressGapPrice            = 1.00;  // extra adverse gap assumed on every open lot. PROVISIONAL
@@ -298,6 +303,14 @@ long TrailTargetT(int type, long baseT, double stepTicks, long n)
 // True if candidate stop b is strictly more protective than a.
 bool MoreProtT(int type, long a, long b) { return Dir(type) * (double)(b - a) > 0; }
 
+// Hour-of-day window on broker server time. start > end wraps over midnight; start == end means an empty window.
+bool InHourWindow(int hour, int startH, int endH)
+{
+   if (startH == endH) return false;
+   if (startH < endH) return hour >= startH && hour < endH;
+   return hour >= startH || hour < endH;
+}
+
 // Q11: polling schedule and the rule that elapsed time NEVER releases an intent.
 int PollInterval(int elapsedSec) { return (elapsedSec < 30) ? 2 : 5; }
 
@@ -381,6 +394,8 @@ bool SelfTestsPass()
    TC("A11 181s never clears", IntentVerdict(181, false, false, false) == 1 && IntentVerdict(100000, false, false, false) != 2);
    TC("A11 fill at 181s adopted", IntentVerdict(181, false, false, true) == 3);
    TC("A11 definitive reject clears", IntentVerdict(5, true, false, false) == 2);
+   TC("NY window 19-02 wraps", InHourWindow(19, 19, 2) && InHourWindow(23, 19, 2) && InHourWindow(0, 19, 2) && InHourWindow(1, 19, 2) && !InHourWindow(2, 19, 2) && !InHourWindow(18, 19, 2) && !InHourWindow(10, 19, 2));
+   TC("hour window no wrap and empty", InHourWindow(15, 15, 19) && !InHourWindow(19, 15, 19) && !InHourWindow(5, 7, 7));
    // checksum cross-language constants (computed with the Python model)
    TC("checksum a|1", Checksum("a|1") == 17417547);
    TC("checksum GEN line", Checksum("GEN|1\nact|1.00000000") == 685331924);
@@ -1413,7 +1428,7 @@ int ReasonClass(string r)
    string perm = "|LOT_INCOMPATIBLE|RISK_1PCT|HEADROOM|MARGIN|STRESS_MARGIN|STOP_INVALID|STOP_UNAVAILABLE|TREND_DISAGREES|";
    string temp = "|SPREAD|STALE_QUOTE|MARKET_CLOSED|CONTEXT_BUSY|BROKER_STOP_FREEZE|TRANSIENT_REJECT|THROTTLE|TRIGGER_NOT_REACHED|PERSIST_UNAVAILABLE|" +
                  "ERROR_LATCHED|EXIT_PENDING|INTENT_UNRESOLVED|SESSION_HALTED|OWNERSHIP_UNCERTAIN|E0_PENDING|OBSERVING|RESERVES_NOT_CONFIRMED|" +
-                 "MARGIN_MODEL_UNCONFIRMED|NO_FRESH_SWING|SPEC_CHANGED|CASHFLOW_UNKNOWN|";
+                 "MARGIN_MODEL_UNCONFIRMED|NO_FRESH_SWING|SPEC_CHANGED|CASHFLOW_UNKNOWN|NY_BLOCK|";
    if (StringFind(perm, "|" + r + "|") >= 0) return 2;
    if (StringFind(temp, "|" + r + "|") >= 0) return 1;
    return 2;
@@ -1437,6 +1452,7 @@ string EvaluateStage(int stage, int type, StageSnap &sn)
    if (GV("cashunk") > 0)                       return "CASHFLOW_UNKNOWN";                 // unknown cash-flow class suspends additions (Q13)
    if (GV("e0") <= 0 || (datetime)GV("sday") != BrokerDay()) return "E0_PENDING";
    if (TimeCurrent() < gObserveUntil)           return "OBSERVING";
+   if (stage == 1 && BlockNewYork && InHourWindow((int)((TimeCurrent() % 86400) / 3600), NYBlockStartHour, NYBlockEndHour)) return "NY_BLOCK";
    if (!LotOk(lots))                            return "LOT_INCOMPATIBLE";
    string qr = QuoteReason();
    if (qr != "OK")                              return qr;
@@ -2100,7 +2116,7 @@ int OnInit()
        Lots1 <= 0 || Lots2 <= 0 || Lots3 <= 0 || SequenceRiskPercent <= 0 || TriggerDollars <= ProtectDollars || ProtectDollars <= 0 ||
        TrailTriggerDollars <= 0 || TrailStepDollars <= 0 || ProfitMilestonePercent >= ProfitCeilingPercent || DailyLossCutoffPercent <= 0 ||
        ObservationMinutes < 0 || TrendStepATRMult < 0 || QuoteMaxAgeSeconds < 1 || StageRetrySeconds < 1 || TempBlockAbandonMinutes < 1 ||
-       ExitSlippageReserve < 0 || EntrySlippageReserve < 0 || CommissionPerLotRT < 0 || FinancingReservePerLot < 0 || StressGapPrice < 0 || MarginSafetyBufferPercent < 0)
+       NYBlockStartHour < 0 || NYBlockStartHour > 23 || NYBlockEndHour < 0 || NYBlockEndHour > 23 || ExitSlippageReserve < 0 || EntrySlippageReserve < 0 || CommissionPerLotRT < 0 || FinancingReservePerLot < 0 || StressGapPrice < 0 || MarginSafetyBufferPercent < 0)
    {
       Print("P3V3: invalid inputs. Check lookback (60-400), Trigger > Protect > 0, milestone < ceiling and non-negative reserves.");
       return INIT_PARAMETERS_INCORRECT;

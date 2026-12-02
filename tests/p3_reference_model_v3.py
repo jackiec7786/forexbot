@@ -219,6 +219,14 @@ def trail_targets(t, bases, ref_t, high_t, trig_ticks, step_ticks, confirmed):
     return out, n
 
 
+def in_hour_window(hour, start, end):
+    if start == end:
+        return False
+    if start < end:
+        return start <= hour < end
+    return hour >= start or hour < end
+
+
 # ------------------------------------------------------- Q9 intent polling
 def poll_interval(elapsed_s):
     if elapsed_s < 30:
@@ -746,6 +754,10 @@ def tests():
     check("H2 SELL non-representable: ceil toward less protective (4000-7.5 -> 3993)", t_ == [3993])
     t_, n_ = trail_targets("BUY", [4000], 0, 20, 6, 2.5, [4009])
     check("H2 target never less protective than the confirmed stop", t_ == [4009])
+
+    # ---- New York block (user overlay)
+    check("NY window 19-02 wraps midnight", all(in_hour_window(h, 19, 2) for h in (19, 23, 0, 1)) and not any(in_hour_window(h, 19, 2) for h in (2, 10, 18)))
+    check("hour window without wrap, and empty window", in_hour_window(15, 15, 19) and not in_hour_window(19, 15, 19) and not in_hour_window(5, 7, 7))
 
     # ---- journal checksum determinism
     check("Checksum is deterministic and sensitive", checksum("a|1") == checksum("a|1") and checksum("a|1") != checksum("a|2"))

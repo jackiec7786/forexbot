@@ -2,18 +2,130 @@
   "_comment": "Machine-readable baseline for XAUUSD_P_Structure_v3 (final master spec v2.2). Mirrors the EA inputs. Frozen: no parameter change without creator review of evidence. PROVISIONAL values are not validated against any broker.",
   "spec_revision": "2.2",
   "build": "3.00",
-  "scope": {"instrument": "XAUUSD", "platform": "MT4", "magic": 777001, "demo_only": true, "live_authorized": false, "simulation_default": true},
-  "structure": {"primary_tf": "M15", "confirm_tf": "H1", "atr_period": 14, "displacement_atr_mult": 1.0, "trend_step_atr_mult": 0.0, "pivot": "strict five-close, two completed right-hand bars", "atr_for_h1": "M15 ATR14 known at confirmation time"},
-  "stop": {"buffer_atr_mult": 0.4, "max_distance_atr_mult": 2.0, "rounding": "BUY down, SELL up, integer ticks", "option": "Q1 B"},
-  "lots": {"p1": 0.04, "p2": 0.08, "p3": 0.10, "fixed": true},
-  "stages": {"trigger_price": 1.60, "protect_price": 0.25, "trail_trigger_price": 0.60, "trail_step_price": 0.30, "trailing_fallback": "Q4 Option C", "abandon_minutes": 15, "stage_retry_seconds": 10},
-  "risk": {"sequence_risk_percent": 1.0, "exit_slippage_reserve_g": {"value": 0.30, "status": "PROVISIONAL"}, "entry_slippage_reserve_h": {"value": 0.20, "status": "PROVISIONAL"},
-           "commission_per_lot_rt": {"value": 0.0, "status": "UNSET: take from broker fee schedule"}, "financing_reserve_per_lot": {"value": 0.0, "status": "UNSET"},
-           "reserves_confirmed": false, "closed_loss_rule": "sum of max(0,-net) per ticket, winners never offset"},
-  "session": {"observation_minutes": 30, "milestone_percent": 10.0, "ceiling_percent": 20.0, "cutoff_percent": -5.0, "equity_based": true, "baseline": "broker server day, adjusted for external cash flow", "daily_headroom_floor": 0.95},
-  "execution": {"max_spread_price": 0.60, "spread_inclusive": true, "quote_max_age_seconds": 5, "p1_attempts": "once per completed M15 bar", "intent_poll_seconds": "2 for 30 s, then 5; alert at 180 s; never released by time", "protection_alert_minutes": 15},
-  "margin": {"safety_buffer_percent": {"value": 25.0, "status": "PROVISIONAL"}, "stress_gap_price": {"value": 1.00, "status": "PROVISIONAL"}, "margin_model_confirmed": false},
-  "simulation": {"stop_slippage_price": {"value": 0.10, "status": "PROVISIONAL"}, "namespace": "separate", "migrate_paper_to_broker": false},
-  "newsday": {"enabled": false},
-  "research_only_never_default": {"displacement_atr_mult": [1.0, 1.5], "trail_trigger_price": [0.60, 1.20], "buffer_atr_mult": [0.3, 0.4, 0.5], "trend_step_atr_mult": [0.0, 0.5]}
+  "scope": {
+    "instrument": "XAUUSD",
+    "platform": "MT4",
+    "magic": 777001,
+    "demo_only": true,
+    "live_authorized": false,
+    "simulation_default": true
+  },
+  "structure": {
+    "primary_tf": "M15",
+    "confirm_tf": "H1",
+    "atr_period": 14,
+    "displacement_atr_mult": 1.0,
+    "trend_step_atr_mult": 0.0,
+    "pivot": "strict five-close, two completed right-hand bars",
+    "atr_for_h1": "M15 ATR14 known at confirmation time"
+  },
+  "stop": {
+    "buffer_atr_mult": 0.4,
+    "max_distance_atr_mult": 2.0,
+    "rounding": "BUY down, SELL up, integer ticks",
+    "option": "Q1 B"
+  },
+  "lots": {
+    "p1": 0.04,
+    "p2": 0.08,
+    "p3": 0.1,
+    "fixed": true
+  },
+  "stages": {
+    "trigger_price": 1.6,
+    "protect_price": 0.25,
+    "trail_trigger_price": 0.6,
+    "trail_step_price": 0.3,
+    "trailing_fallback": "Q4 Option C",
+    "abandon_minutes": 15,
+    "stage_retry_seconds": 10
+  },
+  "risk": {
+    "sequence_risk_percent": 1.0,
+    "exit_slippage_reserve_g": {
+      "value": 0.3,
+      "status": "PROVISIONAL"
+    },
+    "entry_slippage_reserve_h": {
+      "value": 0.2,
+      "status": "PROVISIONAL"
+    },
+    "commission_per_lot_rt": {
+      "value": 0.0,
+      "status": "UNSET: take from broker fee schedule"
+    },
+    "financing_reserve_per_lot": {
+      "value": 0.0,
+      "status": "UNSET"
+    },
+    "reserves_confirmed": false,
+    "closed_loss_rule": "sum of max(0,-net) per ticket, winners never offset"
+  },
+  "session": {
+    "observation_minutes": 30,
+    "milestone_percent": 10.0,
+    "ceiling_percent": 20.0,
+    "cutoff_percent": -5.0,
+    "equity_based": true,
+    "baseline": "broker server day, adjusted for external cash flow",
+    "daily_headroom_floor": 0.95
+  },
+  "execution": {
+    "max_spread_price": 0.6,
+    "spread_inclusive": true,
+    "quote_max_age_seconds": 5,
+    "p1_attempts": "once per completed M15 bar",
+    "intent_poll_seconds": "2 for 30 s, then 5; alert at 180 s; never released by time",
+    "protection_alert_minutes": 15
+  },
+  "margin": {
+    "safety_buffer_percent": {
+      "value": 25.0,
+      "status": "PROVISIONAL"
+    },
+    "stress_gap_price": {
+      "value": 1.0,
+      "status": "PROVISIONAL"
+    },
+    "margin_model_confirmed": false
+  },
+  "simulation": {
+    "stop_slippage_price": {
+      "value": 0.1,
+      "status": "PROVISIONAL"
+    },
+    "namespace": "separate",
+    "migrate_paper_to_broker": false
+  },
+  "newsday": {
+    "enabled": false
+  },
+  "research_only_never_default": {
+    "displacement_atr_mult": [
+      1.0,
+      1.5
+    ],
+    "trail_trigger_price": [
+      0.6,
+      1.2
+    ],
+    "buffer_atr_mult": [
+      0.3,
+      0.4,
+      0.5
+    ],
+    "trend_step_atr_mult": [
+      0.0,
+      0.5
+    ]
+  },
+  "user_overlay_not_in_spec": {
+    "new_york_block": {
+      "enabled": true,
+      "start_hour_server": 19,
+      "end_hour_server": 2,
+      "applies_to": "new Position 1 only",
+      "note": "set enabled=false for the exact spec baseline"
+    }
+  }
 }

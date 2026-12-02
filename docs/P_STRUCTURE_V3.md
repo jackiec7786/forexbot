@@ -10,8 +10,8 @@ Source lines below ("L49") refer to the line numbers of `XAUUSD_P_STRUCTURE_FINA
 | Deliverable (spec G, L110) | File | Evidence actually produced |
 |---|---|---|
 | Revised MQ4, new versioned file | `mt4/XAUUSD_P_Structure_v3.mq4` (~2,200 lines, build 3.00) | `tools/mq4_lint.py`: no hard problems. `tools/mq4_typecheck/run_typecheck.py` (g++ against MT4 API stubs): passes. **Neither is a MetaEditor compile.** |
-| Independent reference model | `tests/p3_reference_model_v3.py` | 98 checks pass. Mutation check: reintroducing the v2.00 float compare, removing the early-closure latch, letting a timeout clear an intent, or using strict `>` for displacement each makes tests fail. |
-| Test vectors | same file + `SelfTestsPass()` in the EA (44 checks, same numbers, incl. cross-language checksum constants) | The EA self-test has **never been executed**; it runs when you attach the EA. |
+| Independent reference model | `tests/p3_reference_model_v3.py` | 100 checks pass. Mutation check: reintroducing the v2.00 float compare, removing the early-closure latch, letting a timeout clear an intent, or using strict `>` for displacement each makes tests fail. |
+| Test vectors | same file + `SelfTestsPass()` in the EA (46 checks, same numbers, incl. cross-language checksum constants) | The EA self-test has **never been executed**; it runs when you attach the EA. |
 | Baseline config | `config/p_structure_baseline.json` | Valid JSON; mirrors the EA inputs. Not read by the EA (MT4 has no JSON input); values must be entered as inputs or a `.set` preset. |
 | Analyzer | `tools/analyze_p3_log.py` (unchanged) | Verified on a synthetic file with the v3 CSV header. |
 | Change log Q1-Q14 | section 3 | |
@@ -35,6 +35,10 @@ Bug found and fixed by this work: v2.00 compared prices as floats (`Fav(...) >= 
 9. **Cash-flow classification (L35, L88).** Real accounts: balance operations (type 6) are treated as external cash flow, credits (type 7) are flagged unknown and suspend additions (`CASHFLOW_UNKNOWN`). Simulation has a cash ledger key but no input to feed it.
 10. **Fixed lots vs 1% gate (L8, L63).** At the illustrative $4/$8/$10 per $1 move, P3 rarely passes below roughly $8-12k balance. On a small account the bot will mostly stop at P1/P2 or reject. That is the spec working as written, not a bug.
 11. **Profitability.** Section F gates need >=200 independent sequences and 12+ months of tick data. None of that exists here.
+
+## 2b. User overlay (not in master spec v2.2): New York block
+
+Requested after the spec: no NEW Position 1 inside a broker-server-time window (`BlockNewYork=true`, `NYBlockStartHour=19`, `NYBlockEndHour=2`, wraps midnight; same window as TrendScaler's block). It does **not** stop protection, trailing or additions to an already open sequence, and it is a gate reason `NY_BLOCK` for Position 1 only. Broker server time is not New York time (server is usually GMT+2/+3), so check your broker's offset in the Experts log; to block the whole NY session from the 15:00 server-time overlap instead, set the start hour to 15. The spec says not to change fixed parameters silently, so this is flagged as an overlay: set `BlockNewYork=false` to return to the exact spec baseline. It is a restriction, not evidence of better results.
 
 ## 3. Change log: Q1-Q14 mapped to code
 
